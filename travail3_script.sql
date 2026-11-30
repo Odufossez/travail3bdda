@@ -429,9 +429,97 @@ delimiter ;
 
 use tableau_bord;
 
-/*
-    Cette section sera utilisée lors des prochaines étapes.
-*/
+/*********************************************************************
+    VUE TABLEAU_BORD : produits consolidés des deux inventaires
+*********************************************************************/
+
+create view vw_produits
+as
+select
+    'A' as source,
+    p.id_produit,
+    p.nom as produit,
+    c.nom as categorie,
+    p.prix,
+    p.quantite,
+    p.prix * p.quantite as valeur
+from inventaire_a.produit p
+inner join inventaire_a.categorie c
+    on p.id_categorie = c.id_categorie
+union all
+select
+    'B' as source,
+    a.id_article,
+    a.description_article,
+    tp.description_type,
+    a.cout_unitaire,
+    i.quantite_disponible,
+    a.cout_unitaire * i.quantite_disponible
+from inventaire_b.article a
+inner join inventaire_b.inventaire i
+    on a.id_article = i.id_article
+inner join inventaire_b.type_produit tp
+    on a.id_type = tp.id_type;
+
+/*********************************************************************
+    PROCEDURES TABLEAU_BORD : ajout de produits (avec transaction)
+    SQL SECURITY DEFINER : l'appelant n'a besoin que du droit EXECUTE
+*********************************************************************/
+
+delimiter $$
+
+create procedure sp_ajouter_produit_a
+(
+    in p_nom varchar(100),
+    in p_prix decimal(10,2),
+    in p_quantite int,
+    in p_id_categorie int
+)
+begin
+
+    declare exit handler for sqlexception
+    begin
+        rollback;
+        resignal;
+    end;
+
+    start transaction;
+
+    insert into inventaire_a.produit (nom, prix, quantite, id_categorie)
+    values (p_nom, p_prix, p_quantite, p_id_categorie);
+
+    commit;
+
+end$$
+
+create procedure sp_ajouter_produit_b
+(
+    in p_description varchar(100),
+    in p_cout decimal(10,2),
+    in p_quantite int,
+    in p_id_type int
+)
+begin
+
+    declare exit handler for sqlexception
+    begin
+        rollback;
+        resignal;
+    end;
+
+    start transaction;
+
+    insert into inventaire_b.article (description_article, cout_unitaire, id_type)
+    values (p_description, p_cout, p_id_type);
+
+    insert into inventaire_b.inventaire (id_article, quantite_disponible)
+    values (last_insert_id(), p_quantite);
+
+    commit;
+
+end$$
+
+delimiter ;
 
 
 

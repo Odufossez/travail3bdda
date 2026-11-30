@@ -452,7 +452,7 @@ drop user if exists 'alexandre'@'localhost' , 'ariette'@'localhost' , 'brigitte'
 
 /* CRÉATION DE VOS RÔLE ET UTILISATEURS */
 create role if not exists 'dba'@'localhost';
-GRANT ALL PRIVILEGES ON *.* TO 'dba'@'localhost' ;
+GRANT ALL PRIVILEGES ON *.* TO 'dba'@'localhost' WITH GRANT OPTION;
 
 create role 'dev_a'@'localhost' ;
 GRANT USAGE, SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW,
@@ -464,7 +464,7 @@ create role 'dev_b'@'localhost' ;
 GRANT USAGE, SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW,
     CREATE ROUTINE, ALTER ROUTINE, EXECUTE, EVENT, TRIGGER, LOCK TABLES
     ON inventaire_b.*
-    TO 'dev_a'@'localhost';
+    TO 'dev_b'@'localhost';
 
 create role 'analyste'@'localhost' ;
 GRANT SELECT, SHOW VIEW ON inventaire_a.vw_inventaire to 'analyste'@'localhost' ;
@@ -476,6 +476,7 @@ create user 'brigitte'@'localhost' identified by 'securite' ;
 create user 'bruno'@'localhost' identified by 'securite' ;
 create user 'steve'@'localhost' identified by 'securite' ;
 create user 'amir'@'localhost' identified by 'securite' ;
+create user 'app_tableau_bord'@'localhost' identified by 'securite';
 
 /* ASSOCIATION DES ROLES AUX UTILISATEURS */
 grant 'dev_a'@'localhost' to 'alexandre'@'localhost', 'ariette'@'localhost', 'steve'@'localhost' ;
@@ -486,6 +487,11 @@ grant 'analyste'@'localhost' to 'amir'@'localhost';
 set default role 'dev_a'@'localhost' to 'alexandre'@'localhost', 'ariette'@'localhost', 'steve'@'localhost' ;
 set default role 'dev_b'@'localhost' to 'bruno'@'localhost','brigitte'@'localhost','steve'@'localhost';
 set default role 'analyste'@'localhost' to 'amir'@'localhost';
+set default role 'dev_a'@'localhost', 'dev_b'@'localhost' to 'steve'@'localhost';
+
+create user if not exists 'timot'@'localhost' identified by 'securite' ;
+grant 'dba'@'localhost' to 'timot'@'localhost';
+set default role 'dba'@'localhost' to 'timot'@'localhost';
 
 /* VALIDATION AVANT DE CONTINUER */
 show grants for 'dev_a'@'localhost';

@@ -3,6 +3,7 @@ import os
 
 import mysql.connector
 from mysql.connector import Error
+from utilitaire import creer_produit
 
 CONFIG = {
     "host": os.getenv("MYSQL_HOST", "localhost"),
@@ -42,6 +43,7 @@ def ajouter_produit(curseur, procedure, valeurs):
             print(f"Échec de l'ajout : erreur {numero} - {message}")
 
 
+
 def main():
     connexion = None
     try:
@@ -53,12 +55,16 @@ def main():
         input("\nEntrée pour ajouter un produit dans inventaire_a...")
 
         # nom, prix, quantité, id_categorie
-        ajouter_produit(curseur, "sp_ajouter_produit_a", ["Station d'accueil USB-C", 149.99, 10, 2])
+        (nom, prix, quantite, groupe) = creer_produit()
+        ajouter_produit(curseur, "sp_ajouter_produit_a", 
+                        [nom, prix, quantite, groupe])
         afficher_produits(curseur, "Après l'ajout dans inventaire_a")
         input("\nEntrée pour ajouter un produit dans inventaire_b...")
 
         # description, coût, quantité, id_type
-        ajouter_produit(curseur, "sp_ajouter_produit_b", ["Micro de conférence", 179.99, 6, 2])
+        (nom, prix, quantite, groupe) = creer_produit()
+        ajouter_produit(curseur, "sp_ajouter_produit_b", 
+                        [nom, prix, quantite, groupe])
         afficher_produits(curseur, "Après l'ajout dans inventaire_b")
 
         curseur.close()

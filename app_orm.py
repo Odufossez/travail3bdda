@@ -1,6 +1,7 @@
 """Application avec ORM (étape 6) : tester les permissions sur les inventaires."""
 import os
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
+from utilitaire import choisir_base, creer_produit, lire_entier, lire_montant
 
 from sqlalchemy import URL, create_engine, func, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -12,20 +13,6 @@ from modeles_orm import (Article, MouvementStock, Produit, Stock,
 UTILISATEURS = ["alexandre", "ariette", "bruno", "brigitte", "steve", "amir"]
 MOT_DE_PASSE = "securite"
 
-
-def choisir_base():
-    base = input("Base (a/b) : ").strip().lower()
-    if base not in ("a", "b"):
-        raise ValueError("choisir a ou b")
-    return base
-
-
-def lire_entier(invite):
-    return int(input(invite))
-
-
-def lire_montant(invite):
-    return Decimal(input(invite).replace(",", "."))
 
 
 def trouver(session, modele, ident):
@@ -47,10 +34,7 @@ def afficher(session):
 
 def inserer(session):
     base = choisir_base()
-    nom = input("Nom : ").strip()
-    prix = lire_montant("Prix : ")
-    quantite = lire_entier("Quantité : ")
-    groupe = lire_entier("Catégorie/type (1 à 5) : ")
+    (nom, prix, quantite, groupe) = creer_produit()
 
     if base == "a":
         objet = Produit(nom=nom, prix=prix, quantite=quantite, id_categorie=groupe)

@@ -503,3 +503,26 @@ show grants for 'alexandre'@'localhost';
 
 
 /* ASSIGNATION DES PERMISSIONS */
+
+/* Contrôle complet sur tableau_bord, sans ALL PRIVILEGES */
+grant select, insert, update, delete, create, alter, drop, index, references, create view, show view,
+    create routine, alter routine, execute, event, trigger, lock tables
+    on tableau_bord.*
+    to 'dev_a'@'localhost', 'dev_b'@'localhost';
+
+/* Lecture croisée, objet par objet */
+grant select on inventaire_b.type_produit to 'dev_a'@'localhost';
+grant select on inventaire_b.article to 'dev_a'@'localhost';
+grant select on inventaire_b.inventaire to 'dev_a'@'localhost';
+grant select, show view on inventaire_b.vw_stock_global to 'dev_a'@'localhost';
+
+grant select on inventaire_a.categorie to 'dev_b'@'localhost';
+grant select on inventaire_a.produit to 'dev_b'@'localhost';
+grant select, show view on inventaire_a.vw_inventaire to 'dev_b'@'localhost';
+
+/* Analyste : consultation des objets de tableau_bord */
+grant select, show view on tableau_bord.* to 'analyste'@'localhost';
+
+/* Application : consulter les vues et exécuter les routines de tableau_bord */
+grant select, execute on tableau_bord.* to 'app_tableau_bord'@'localhost';
+

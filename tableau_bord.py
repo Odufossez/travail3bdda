@@ -17,7 +17,7 @@ CONFIG = {
 def afficher_produits(curseur, titre):
     print(f"\n=== {titre} ===")
     curseur.execute(
-        "select * "
+        "select source, id_produit, produit, categorie, prix, quantite, valeur "
         "from vw_produits order by source, id_produit"
     )
     lignes = curseur.fetchall()
@@ -26,6 +26,20 @@ def afficher_produits(curseur, titre):
     for source, id, produit, categorie, prix, quantite, valeur in lignes:
         print(f"{source:<3}{id:>4}  {produit:<28}{categorie:<16}{prix:>10}{quantite:>5}{valeur:>12}")
     print(f"{len(lignes)} produits")
+
+
+def ajouter_produit(curseur, procedure, valeurs):
+    # Le dernier paramètre (OUT) reçoit 0 si réussi, 1 en cas d'échec
+    resultat = curseur.callproc(procedure, valeurs + [0])
+
+    if resultat[-1] == 0:
+        print("Produit ajouté")
+        return
+
+    # En cas d'échec, la procédure retourne le numéro et le message d'erreur
+    for lignes in curseur.stored_results():
+        for numero, message in lignes.fetchall():
+            print(f"Échec de l'ajout : erreur {numero} - {message}")
 
 
 def main():
@@ -39,12 +53,12 @@ def main():
         input("\nEntrée pour ajouter un produit dans inventaire_a...")
 
         # nom, prix, quantité, id_categorie
-        curseur.callproc("sp_ajouter_produit_a", ["Station d'accueil USB-C", 149.99, 10, 2])
+        ajouter_produit(curseur, "sp_ajouter_produit_a", ["Station d'accueil USB-C", 149.99, 10, 2])
         afficher_produits(curseur, "Après l'ajout dans inventaire_a")
         input("\nEntrée pour ajouter un produit dans inventaire_b...")
 
         # description, coût, quantité, id_type
-        curseur.callproc("sp_ajouter_produit_b", ["Micro de conférence", 179.99, 6, 2])
+        ajouter_produit(curseur, "sp_ajouter_produit_b", ["Micro de conférence", 179.99, 6, 2])
         afficher_produits(curseur, "Après l'ajout dans inventaire_b")
 
         curseur.close()

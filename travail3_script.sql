@@ -463,7 +463,7 @@ inner join inventaire_b.type_produit tp
 
 /*********************************************************************
     PROCEDURES TABLEAU_BORD : ajout de produits (avec transaction)
-    SQL SECURITY DEFINER : l'appelant n'a besoin que du droit EXECUTE
+    p_resultat : 0 si réussi, 1 en cas d'échec
 *********************************************************************/
 
 delimiter $$
@@ -473,14 +473,20 @@ create procedure sp_ajouter_produit_a
     in p_nom varchar(100),
     in p_prix decimal(10,2),
     in p_quantite int,
-    in p_id_categorie int
+    in p_id_categorie int,
+    out p_resultat int
 )
 begin
 
     declare exit handler for sqlexception
     begin
+        get diagnostics condition 1
+            @errno = mysql_errno,
+            @msg = message_text;
+
+        select @errno, @msg;
         rollback;
-        resignal;
+        set p_resultat = 1;
     end;
 
     start transaction;
@@ -489,6 +495,7 @@ begin
     values (p_nom, p_prix, p_quantite, p_id_categorie);
 
     commit;
+    set p_resultat = 0;
 
 end$$
 
@@ -497,14 +504,20 @@ create procedure sp_ajouter_produit_b
     in p_description varchar(100),
     in p_cout decimal(10,2),
     in p_quantite int,
-    in p_id_type int
+    in p_id_type int,
+    out p_resultat int
 )
 begin
 
     declare exit handler for sqlexception
     begin
+        get diagnostics condition 1
+            @errno = mysql_errno,
+            @msg = message_text;
+
+        select @errno, @msg;
         rollback;
-        resignal;
+        set p_resultat = 1;
     end;
 
     start transaction;
@@ -516,6 +529,7 @@ begin
     values (last_insert_id(), p_quantite);
 
     commit;
+    set p_resultat = 0;
 
 end$$
 
